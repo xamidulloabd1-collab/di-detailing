@@ -9,38 +9,71 @@ const services = [
   { slug: "avtomobil-polirovkasi", title: "Avtomobil polirovkasi", titleEn: "Car Polishing", imageUrl: null,
     shortDescription: "Lak qatlamidagi mayda chiziqlarni kamaytirib, kuzov yaltiroqligini tiklaymiz.",
     description: "Polirovka lak qatlamidagi mayda chiziq, xiralik va yuvishdan qolgan izlarni kamaytiradi. Ish avval kuzovni tozalash va ko‘zdan kechirishdan boshlanadi, keyin lak holatiga mos usul tanlanadi.",
-    benefits: ["Rang chuqurroq va tiniqroq ko‘rinadi", "Mayda chiziqlar sezilarli kamayadi", "Himoya qoplamasi uchun sirt tayyorlanadi"] },
+    benefits: ["Rang chuqurroq va tiniqroq ko‘rinadi", "Mayda chiziqlar sezilarli kamayadi", "Himoya qoplamasi uchun sirt tayyorlanadi"],
+    currency: "UZS" as const, priceLightMin: 1_000_000, priceLightMax: 1_500_000, priceLargeMin: 1_500_000, priceLargeMax: 2_000_000, price: 1_000_000, priceFrom: true },
   { slug: "keramik-qoplama", title: "Keramik qoplama", titleEn: "Ceramic Coating", imageUrl: null,
     shortDescription: "Kuzovga suv va kirni kamroq ushlaydigan himoya qatlami.",
     description: "Keramik qoplama tozalangan va tayyorlangan lak ustiga surtiladi. U suv va kirning sirtga yopishishini kamaytirib, avtomobilni parvarishlashni osonlashtiradi.",
-    benefits: ["Suv tomchilari sirtdan oson sirg‘aladi", "Yuvish osonlashadi", "Kuzov yaltiroqligi uzoqroq saqlanadi"] },
+    benefits: ["Suv tomchilari sirtdan oson sirg‘aladi", "Yuvish osonlashadi", "Kuzov yaltiroqligi uzoqroq saqlanadi"],
+    currency: "USD" as const, priceLightMin: 200, priceLightMax: 350, price: 200, priceFrom: true },
   { slug: "kimyoviy-tozalash", title: "Kimyoviy tozalash", titleEn: "Chemical Cleaning", imageUrl: null,
     shortDescription: "O‘rindiq, shift va polni maxsus vositalar bilan chuqur tozalash.",
     description: "Salonning mato, charm va plastik qismlari materialga mos vositalar bilan tozalanadi. Kundalik tozalashda ketmaydigan dog‘ va hidlar bilan ishlanadi.",
-    benefits: ["Dog‘ va o‘rnashgan kir tozalanadi", "Noxush hidlar kamayadi", "Har bir material uchun mos vosita"] },
+    benefits: ["Dog‘ va o‘rnashgan kir tozalanadi", "Noxush hidlar kamayadi", "Har bir material uchun mos vosita"],
+    currency: "USD" as const, priceLightMin: 100, priceLightMax: 150, price: 100, priceFrom: true },
   { slug: "salon-detailing", title: "Salon detailing", titleEn: "Interior Detailing", imageUrl: "/images/interior.jpg",
     shortDescription: "Panel, eshik qoplamalari va mayda detallargacha salon parvarishi.",
     description: "Salon qismlari diqqat bilan tozalanadi va tartibga keltiriladi. Kerak bo‘lsa, eshik qoplamalari va panel detallari yechilib, alohida ishlov beriladi.",
-    benefits: ["Yetib borish qiyin joylar ham tozalanadi", "Plastik va charm parvarishlanadi", "Salon bir xil, toza ko‘rinishga keladi"] },
+    benefits: ["Yetib borish qiyin joylar ham tozalanadi", "Plastik va charm parvarishlanadi", "Salon bir xil, toza ko‘rinishga keladi"],
+    currency: "UZS" as const, contactForPrice: true },
   { slug: "kuzov-detailing", title: "Kuzov detailing", titleEn: "Exterior Detailing", imageUrl: "/images/exterior.jpg",
     shortDescription: "Kuzov, disk va tashqi detallarni to‘liq tartibga keltirish.",
     description: "Kuzov, g‘ildirak disklari, oynalar va tashqi plastik detallar bosqichma-bosqich tozalanadi va parvarishlanadi.",
-    benefits: ["Disk va ariqchalar tozalanadi", "Tashqi plastik yangilangan ko‘rinadi", "Avtomobil yaxlit, ozoda ko‘rinishga keladi"] },
+    benefits: ["Disk va ariqchalar tozalanadi", "Tashqi plastik yangilangan ko‘rinadi", "Avtomobil yaxlit, ozoda ko‘rinishga keladi"],
+    currency: "UZS" as const, contactForPrice: true },
   { slug: "shumoizolyatsiya", title: "Shumoizolyatsiya", titleEn: "Soundproofing", imageUrl: "/images/soundproofing.jpg",
     shortDescription: "Yo‘l, motor va g‘ildirak shovqinini kamaytiruvchi qatlamlar.",
     description: "Salon va kuzov qismlari yechilib, tebranish va shovqinni so‘ndiruvchi materiallar yopishtiriladi, so‘ng detallar joyiga o‘rnatiladi.",
-    benefits: ["Salonda tinchlik ortadi", "Panel va metall titrashi kamayadi", "Musiqa tizimi tiniqroq eshitiladi"] },
+    benefits: ["Salonda tinchlik ortadi", "Panel va metall titrashi kamayadi", "Musiqa tizimi tiniqroq eshitiladi"],
+    currency: "USD" as const, priceLightMin: 550, priceLightMax: 550, priceLargeMin: 600, priceLargeMax: 600, price: 550 },
+  { slug: "shift-va-avtotkan", title: "Shift va avtotkan", titleEn: "Headliner & Auto Fabric", imageUrl: "/images/alcantara.jpg",
+    shortDescription: "Shift (potolok) va salon matolarini almashtirish yoki yangilash.",
+    description: "Avtomobil shiftini va boshqa mato qismlarini material tanlashdan tortib o‘rnatishgacha bajariladi. Yengil va katta avtomobillar uchun narx farq qiladi.",
+    benefits: ["Material tanlashda maslahat", "Yengil va katta avto uchun mos yechim", "Toza, tekis o‘rnatish"],
+    currency: "USD" as const, priceLightMin: 100, priceLightMax: 120, priceLargeMin: 200, priceLargeMax: 200, price: 100, priceFrom: true },
   { slug: "alcantara-va-avtotkan", title: "Alcantara va avtotkan ishlari", titleEn: "Alcantara & Automotive Upholstery", imageUrl: "/images/alcantara.jpg",
     shortDescription: "Salon detallarini alcantara va avtomobil matolari bilan qoplash.",
     description: "Panel, shift, ustun va boshqa detallar tanlangan material bilan qoplanadi. Material va rang ish boshlanishidan oldin siz bilan kelishiladi.",
-    benefits: ["Salonga o‘ziga xos ko‘rinish", "Yoqimli, sirpanmaydigan sirt", "Buyurtma bo‘yicha rang va chok"] },
+    benefits: ["Salonga o‘ziga xos ko‘rinish", "Yoqimli, sirpanmaydigan sirt", "Buyurtma bo‘yicha rang va chok"],
+    currency: "USD" as const, contactForPrice: true },
 ];
 
 async function main() {
   // Seeding never overwrites anything the administrator has edited.
   const ids = new Map<string, string>();
   for (const [i, s] of services.entries()) {
-    const service = await db.service.upsert({ where: { slug: s.slug }, update: {}, create: { ...s, sortOrder: i + 1 } });
+    const service = await db.service.upsert({
+      where: { slug: s.slug },
+      update: {}, // never overwrite admin-edited content
+      create: { ...s, sortOrder: i + 1 },
+    });
+    // Fill structured prices only when still empty (safe re-seed)
+    const empty = service.priceLightMin == null && service.priceLargeMin == null && service.price == null && !service.contactForPrice;
+    if (empty && ("currency" in s || "priceLightMin" in s || "contactForPrice" in s)) {
+      await db.service.update({
+        where: { id: service.id },
+        data: {
+          currency: (s as { currency?: "UZS" | "USD" }).currency ?? "UZS",
+          priceLightMin: (s as { priceLightMin?: number }).priceLightMin ?? null,
+          priceLightMax: (s as { priceLightMax?: number }).priceLightMax ?? null,
+          priceLargeMin: (s as { priceLargeMin?: number }).priceLargeMin ?? null,
+          priceLargeMax: (s as { priceLargeMax?: number }).priceLargeMax ?? null,
+          price: (s as { price?: number }).price ?? null,
+          priceFrom: (s as { priceFrom?: boolean }).priceFrom ?? false,
+          contactForPrice: (s as { contactForPrice?: boolean }).contactForPrice ?? false,
+        },
+      });
+    }
     ids.set(s.slug, service.id);
     await db.portfolioCategory.upsert({
       where: { slug: s.slug }, update: {},
