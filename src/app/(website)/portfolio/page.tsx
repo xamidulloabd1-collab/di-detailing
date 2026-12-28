@@ -20,7 +20,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
   const page = Math.max(1, Math.min(1000, Math.floor(Number(q.page)) || 1));
   const category = typeof q.category === "string" ? q.category : undefined;
   const [categories, result] = await Promise.all([
-    db.portfolioCategory.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    db.orm.public.PortfolioCategory.orderBy([(c) => c.sortOrder.asc(), (c) => c.name.asc()]).all(),
     getPortfolio({ category, type, page }),
   ]);
   const href = (p: { category?: string; type?: string; page?: number }) => {

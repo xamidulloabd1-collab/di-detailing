@@ -4,7 +4,9 @@ import { ActionForm } from "./ActionForm";
 import { Upload } from "./Upload";
 import { Area, Check, Field } from "./ui";
 import { savePortfolio } from "@/server/admin/actions";
-import type { PortfolioItem } from "@/generated/prisma/client";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+import type { Models } from "@/prisma/contract";
+type PortfolioItem = Scalars<Models.public_PortfolioItem>;
 
 export function PortfolioForm({ item: p, categories }: { item?: PortfolioItem; categories: { id: string; name: string }[] }) {
   const [type, setType] = useState<string>(p?.type ?? "IMAGE");

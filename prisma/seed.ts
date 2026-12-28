@@ -1,9 +1,11 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../src/prisma/contract";
+import contractJson from "../src/prisma/contract.json" with { type: "json" };
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+const db = postgres({ contract: contractFromJson<Contract>(contractJson), url: process.env.DATABASE_URL! });
 
 const services = [
   { slug: "avtomobil-polirovkasi", title: "Avtomobil polirovkasi", titleEn: "Car Polishing", imageUrl: null,
@@ -17,38 +19,36 @@ const services = [
   { slug: "kimyoviy-tozalash", title: "Kimyoviy tozalash", titleEn: "Chemical Cleaning", imageUrl: null,
     shortDescription: "O‘rindiq, shift va polni maxsus vositalar bilan chuqur tozalash.",
     description: "Salonning mato, charm va plastik qismlari materialga mos vositalar bilan tozalanadi. Kundalik tozalashda ketmaydigan dog‘ va hidlar bilan ishlanadi.",
-    benefits: ["Dog‘ va o‘rnashgan kir tozalanadi", "Noxush hidlar kamayadi", "Har bir material uchun mos vosita"] },
+    benefits: ["Dog‘ va o‘rnashgan kir kamayadi", "Noxush hidlar kamayadi", "Har bir material uchun mos vosita"] },
   { slug: "salon-detailing", title: "Salon detailing", titleEn: "Interior Detailing", imageUrl: "/images/interior.jpg",
     shortDescription: "Panel, eshik qoplamalari va mayda detallargacha salon parvarishi.",
     description: "Salon qismlari diqqat bilan tozalanadi va tartibga keltiriladi. Kerak bo‘lsa, eshik qoplamalari va panel detallari yechilib, alohida ishlov beriladi.",
     benefits: ["Yetib borish qiyin joylar ham tozalanadi", "Plastik va charm parvarishlanadi", "Salon bir xil, toza ko‘rinishga keladi"] },
   { slug: "kuzov-detailing", title: "Kuzov detailing", titleEn: "Exterior Detailing", imageUrl: "/images/exterior.jpg",
     shortDescription: "Kuzov, disk va tashqi detallarni to‘liq tartibga keltirish.",
-    description: "Kuzov, g‘ildirak disklari, oynalar va tashqi plastik detallar bosqichma-bosqich tozalanadi va parvarishlanadi.",
+    description: "Kuzov, g‘ildirak disklari, oynalar va tashqi plastik detallar bosiqma-bosiqcha tartibga keltiriladi.",
     benefits: ["Disk va ariqchalar tozalanadi", "Tashqi plastik yangilangan ko‘rinadi", "Avtomobil yaxlit, ozoda ko‘rinishga keladi"] },
   { slug: "shumoizolyatsiya", title: "Shumoizolyatsiya", titleEn: "Soundproofing", imageUrl: "/images/soundproofing.jpg",
     shortDescription: "Yo‘l, motor va g‘ildirak shovqinini kamaytiruvchi qatlamlar.",
     description: "Salon va kuzov qismlari yechilib, tebranish va shovqinni so‘ndiruvchi materiallar yopishtiriladi, so‘ng detallar joyiga o‘rnatiladi.",
-    benefits: ["Salonda tinchlik ortadi", "Panel va metall titrashi kamayadi", "Musiqa tizimi tiniqroq eshitiladi"] },
+    benefits: ["Salonda tinchlik ortadi", "Panel va metall titrashi kamayadi", "Musiqa tizimi tinchroq eshitiladi"] },
   { slug: "alcantara-va-avtotkan", title: "Alcantara va avtotkan ishlari", titleEn: "Alcantara & Automotive Upholstery", imageUrl: "/images/alcantara.jpg",
     shortDescription: "Salon detallarini alcantara va avtomobil matolari bilan qoplash.",
     description: "Panel, shift, ustun va boshqa detallar tanlangan material bilan qoplanadi. Material va rang ish boshlanishidan oldin siz bilan kelishiladi.",
-    benefits: ["Salonga o‘ziga xos ko‘rinish", "Yoqimli, sirpanmaydigan sirt", "Buyurtma bo‘yicha rang va chok"] },
+    benefits: ["Salonga yangi ko‘rinish", "Yoqimli, sirpanmaydigan sirt", "Buyurtma bo‘yicha rang va chok"] },
 ];
 
 async function main() {
   // Seeding never overwrites anything the administrator has edited.
   const ids = new Map<string, string>();
   for (const [i, s] of services.entries()) {
-    const service = await db.service.upsert({ where: { slug: s.slug }, update: {}, create: { ...s, sortOrder: i + 1 } });
+    const service = await db.orm.public.Service.upsert({ create: { ...s, sortOrder: i + 1 }, update: {}, conflictOn: ["slug"] });
     ids.set(s.slug, service.id);
-    await db.portfolioCategory.upsert({
-      where: { slug: s.slug }, update: {},
-      create: { slug: s.slug, name: s.title, serviceId: service.id, sortOrder: i + 1 },
+    await db.orm.public.PortfolioCategory.upsert({
+      create: { slug: s.slug, name: s.title, serviceId: service.id, sortOrder: i + 1 }, update: {}, conflictOn: ["slug"],
     });
   }
-  await db.businessSettings.upsert({
-    where: { id: 1 }, update: {},
+  await db.orm.public.BusinessSettings.upsert({
     create: {
       id: 1, businessName: "DI DETAILING 200", phone: "+998914712000",
       instagramUrl: "https://www.instagram.com/di_detailing_200/", telegramUrl: "https://t.me/di_detailing200bot",
@@ -56,12 +56,14 @@ async function main() {
       description: "G‘uzor tumanidagi premium avtomobil detailing studiyasi.",
       heroVideoUrl: "/media/hero.mp4", heroImageUrl: "/images/hero-poster.jpg",
     },
+    update: {}, conflictOn: ["id"],
   });
 
-  if ((await db.portfolioItem.count()) === 0) {
-    const cat = async (slug: string) => (await db.portfolioCategory.findUniqueOrThrow({ where: { slug } })).id;
+  const itemCount = await db.orm.public.PortfolioItem.aggregate((a) => ({ total: a.count() }));
+  if (itemCount.total === 0) {
+    const cat = async (slug: string) => (await db.orm.public.PortfolioCategory.where({ slug }).firstOrThrow()).id;
     const sound = await cat("shumoizolyatsiya"), body = await cat("kuzov-detailing"), fabric = await cat("alcantara-va-avtotkan");
-    await db.portfolioItem.createMany({ data: [
+    await db.orm.public.PortfolioItem.createAll([
       { type: "VIDEO", title: "Damas: studiyadagi tayyor ko‘rinish", categoryId: body, isFeatured: true, sortOrder: 1,
         mediaUrl: "/media/detailing2.mp4", posterUrl: "/images/poster-detailing2.jpg" },
       { type: "VIDEO", title: "Shumoizolyatsiya va salon detallari ustida ish", categoryId: sound, isFeatured: true, sortOrder: 2,
@@ -72,14 +74,15 @@ async function main() {
         beforeUrl: "/images/pod-before.jpg", afterUrl: "/images/pod-after.jpg" },
       { type: "IMAGE", title: "Damas: orqa-yon ko‘rinish", categoryId: body, isFeatured: true, sortOrder: 5, mediaUrl: "/images/exterior-2.jpg" },
       { type: "IMAGE", title: "Kapotga shovqin so‘ndiruvchi material", categoryId: sound, sortOrder: 6, mediaUrl: "/images/soundproofing.jpg" },
-    ] });
+    ]);
   }
 
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  if ((await db.admin.count()) === 0) {
+  const adminCount = await db.orm.public.Admin.aggregate((a) => ({ total: a.count() }));
+  if (adminCount.total === 0) {
     if (email && password && password.length >= 12) {
-      await db.admin.create({ data: { email, passwordHash: await bcrypt.hash(password, 12) } });
+      await db.orm.public.Admin.create({ email, passwordHash: await bcrypt.hash(password, 12) });
       console.log(`Administrator created: ${email}`);
     } else {
       console.warn("No administrator created: set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters), then seed again.");
@@ -88,4 +91,4 @@ async function main() {
   console.log("Seed complete.");
 }
 
-main().finally(() => db.$disconnect());
+main().finally(() => db.close());

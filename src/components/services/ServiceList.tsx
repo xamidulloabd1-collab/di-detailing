@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Service } from "@/generated/prisma/client";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+import type { Models } from "@/prisma/contract";
+type Service = Scalars<Models.public_Service>;
 import { uz } from "@/lib/i18n/uz";
 import { priceLabel } from "@/lib/format";
 
@@ -25,7 +27,7 @@ export function ServiceList({ services }: { services: Service[] }) {
             <p className="mt-1 text-sm text-silver" lang="en">{s.titleEn}</p>
             <p className="mt-3 max-w-xl text-sm text-silver md:text-base">{s.shortDescription}</p>
             <ul className="mt-3 hidden list-disc pl-5 text-sm marker:text-red md:block">
-              {s.benefits.map((b) => <li key={b}>{b}</li>)}
+              {(s.benefits ?? []).filter((b): b is string => b !== null).map((b) => <li key={b}>{b}</li>)}
             </ul>
           </div>
           <div className="col-span-2 flex flex-col gap-3 lg:col-span-1 lg:items-end lg:text-right">

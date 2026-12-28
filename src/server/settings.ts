@@ -19,5 +19,5 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const getSettings = cache(async () =>
-  (await db.businessSettings.findUnique({ where: { id: 1 } })) ?? { id: 1, ...DEFAULT_SETTINGS, updatedAt: new Date(0) },
+  (await db.orm.public.BusinessSettings.first({ id: 1 })) ?? { id: 1, ...DEFAULT_SETTINGS, updatedAt: new Date(0) },
 );

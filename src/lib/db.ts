@@ -1,19 +1,30 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/prisma/client";
+import type { PostgresClient } from "@prisma/orm-postgres/runtime";
+import type { Contract } from "../prisma/contract";
+import service from "../../service.mjs";
 
-const globalForDb = globalThis as unknown as { db?: PrismaClient };
+export type DbClient = PostgresClient<Contract>;
 
-function create() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not set");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+function isSqlError(e: unknown): e is { kind: "sql_query"; sqlState?: string } {
+  return typeof e === "object" && e !== null && (e as { kind?: unknown }).kind === "sql_query";
 }
 
-// Created on first use so that `next build` works without a database.
-export const db = new Proxy({} as PrismaClient, {
+/** Unique-constraint violation (was Prisma error P2002). */
+export function isUniqueViolation(e: unknown): boolean {
+  return isSqlError(e) && e.sqlState === "23505";
+}
+
+/** Foreign-key violation (was Prisma error P2003). */
+export function isForeignKeyViolation(e: unknown): boolean {
+  return isSqlError(e) && e.sqlState === "23503";
+}
+
+// Created on first use so that `next build` works without the runtime environment.
+let client: DbClient | undefined;
+
+export const db: DbClient = new Proxy({} as DbClient, {
   get(_t, prop) {
-    const client = (globalForDb.db ??= create());
-    const value = Reflect.get(client, prop);
-    return typeof value === "function" ? value.bind(client) : value;
+    const c = (client ??= service.load().db.client);
+    const value = Reflect.get(c, prop);
+    return typeof value === "function" ? value.bind(c) : value;
   },
 });

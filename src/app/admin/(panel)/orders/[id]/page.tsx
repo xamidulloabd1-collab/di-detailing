@@ -11,13 +11,12 @@ import { resendNotification, saveOrder, setOrderStatus } from "@/server/admin/ac
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
-  const order = await db.order.findUnique({
-    where: { id: (await params).id },
-    include: {
-      service: true, customer: { include: { _count: { select: { orders: true } } } },
-      history: { orderBy: { createdAt: "asc" } }, notifications: { orderBy: { createdAt: "asc" } },
-    },
-  });
+  const order = await db.orm.public.Order
+    .include("service")
+    .include("customer", (c) => c.include("orders", (o) => o.count()))
+    .include("history", (h) => h.orderBy((x) => x.createdAt.asc()))
+    .include("notifications", (n) => n.orderBy((x) => x.createdAt.asc()))
+    .first({ id: (await params).id });
   if (!order) notFound();
   return (
     <>
@@ -25,9 +24,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="grid gap-8 lg:grid-cols-2">
         <div className="space-y-8">
           <dl className="space-y-3 bg-card p-5">
-            <div><dt className="text-sm text-silver">Mijoz</dt><dd><Link className="link" href={`/admin/customers/${order.customerId}`}>{order.customerName}</Link> ({order.customer._count.orders} ta buyurtma)</dd></div>
+            <div><dt className="text-sm text-silver">Mijoz</dt><dd><Link className="link" href={`/admin/customers/${order.customerId}`}>{order.customerName}</Link> ({order.customer?.orders ?? 0} ta buyurtma)</dd></div>
             <div><dt className="text-sm text-silver">Telefon</dt><dd><a className="text-xl font-bold" href={`tel:${order.customerPhone}`}>{formatPhone(order.customerPhone)}</a></dd></div>
-            <div><dt className="text-sm text-silver">Xizmat</dt><dd>{order.service.title}</dd></div>
+            <div><dt className="text-sm text-silver">Xizmat</dt><dd>{order.service?.title}</dd></div>
             <div><dt className="text-sm text-silver">Izoh</dt><dd className="whitespace-pre-line break-words">{order.message ?? "—"}</dd></div>
             <div><dt className="text-sm text-silver">Yuborilgan vaqt</dt><dd>{formatDate(order.createdAt)}</dd></div>
           </dl>

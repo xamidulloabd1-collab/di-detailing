@@ -6,7 +6,7 @@ import { priceLabel } from "@/lib/format";
 
 export default async function Services() {
   await requireAdmin();
-  const services = await db.service.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
+  const services = await db.orm.public.Service.orderBy([(s) => s.sortOrder.asc(), (s) => s.createdAt.asc()]).all();
   return (
     <>
       <Title action={<Link href="/admin/services/new" className="btn btn-red btn-sm">Yangi xizmat</Link>}>Xizmatlar</Title>

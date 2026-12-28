@@ -9,7 +9,7 @@ import { deleteService } from "@/server/admin/actions";
 export default async function EditService({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const service = id === "new" ? undefined : await db.service.findUnique({ where: { id } });
+  const service = id === "new" ? undefined : await db.orm.public.Service.first({ id });
   if (service === null) notFound();
   return (
     <>

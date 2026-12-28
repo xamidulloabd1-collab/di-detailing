@@ -8,10 +8,9 @@ import { formatPhone } from "@/lib/phone";
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
-  const c = await db.customer.findUnique({
-    where: { id: (await params).id },
-    include: { orders: { orderBy: { createdAt: "desc" }, include: { service: { select: { title: true } } } } },
-  });
+  const c = await db.orm.public.Customer
+    .include("orders", (o) => o.include("service", (s) => s.select("title")).orderBy((x) => x.createdAt.desc()))
+    .first({ id: (await params).id });
   if (!c) notFound();
   return (
     <>
@@ -21,7 +20,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         {c.orders.map((o) => (
           <tr key={o.id}>
             <td><Link className="link" href={`/admin/orders/${o.id}`}>#{o.orderNumber}</Link></td>
-            <td className="whitespace-nowrap">{formatDate(o.createdAt)}</td><td>{o.service.title}</td>
+            <td className="whitespace-nowrap">{formatDate(o.createdAt)}</td><td>{o.service?.title}</td>
             <td>{o.amount === null ? "—" : formatSum(o.amount)}</td><td><Badge status={o.status} /></td>
           </tr>
         ))}

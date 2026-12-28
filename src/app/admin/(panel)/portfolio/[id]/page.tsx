@@ -9,9 +9,9 @@ import { deletePortfolio } from "@/server/admin/actions";
 export default async function EditPortfolio({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const item = id === "new" ? undefined : await db.portfolioItem.findUnique({ where: { id } });
+  const item = id === "new" ? undefined : await db.orm.public.PortfolioItem.first({ id });
   if (item === null) notFound();
-  const categories = await db.portfolioCategory.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } });
+  const categories = await db.orm.public.PortfolioCategory.orderBy((c) => c.sortOrder.asc()).select("id", "name").all();
   return (
     <>
       <Title>{item ? item.title : "Yangi ish"}</Title>

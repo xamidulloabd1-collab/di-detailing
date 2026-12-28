@@ -1,11 +1,11 @@
 import Link from "next/link";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { Badge, Pager, Table, Title } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { isStatus, ORDER_STATUSES, STATUS_LABEL } from "@/lib/status";
-import type { Prisma } from "@/generated/prisma/client";
 
 const SIZE = 25;
 type Query = { q?: string; from?: string; to?: string; service?: string; status?: string; page?: string };
@@ -25,29 +25,43 @@ export default async function Orders({ searchParams }: { searchParams: Promise<Q
   const page = Math.max(1, Math.min(100000, Math.floor(Number(raw.page)) || 1));
   const { q, from, to, service, status } = base;
 
-  const where: Prisma.OrderWhereInput = {
-    ...(isStatus(status) && { status }),
-    ...(service && { serviceId: service }),
-    ...((from || to) && { createdAt: { gte: from ? day(from) : undefined, lte: to ? day(to, true) : undefined } }),
-  };
-  if (q) {
-    const term = q.trim();
-    const digits = term.replace(/\D/g, "");
-    const number = /^#?\d{1,9}$/.test(term) ? Number(digits) : null;
-    where.OR = [
-      { customerName: { contains: term, mode: "insensitive" } },
-      ...(digits.length >= 3 ? [{ customerPhone: { contains: digits } }] : []),
-      ...(number !== null ? [{ orderNumber: number }] : []),
-    ];
-  }
+  const col = db.orm.public.Order
+    .with((c) => isStatus(status) && c.where({ status }))
+    .with((c) => service && c.where({ serviceId: service }))
+    .with((c) => {
+      const fromD = from ? day(from) : undefined;
+      const toD = to ? day(to, true) : undefined;
+      if (!fromD && !toD) return false;
+      return c.where((o) => and(
+        ...(fromD ? [o.createdAt.gte(fromD)] : []),
+        ...(toD ? [o.createdAt.lte(toD)] : []),
+      ));
+    })
+    .with((c) => {
+      if (!q) return false;
+      const term = q.trim();
+      const digits = term.replace(/\D/g, "");
+      const number = /^#?\d{1,9}$/.test(term) ? Number(digits) : null;
+      return c.where((o) => or(
+        o.customerName.ilike(`%${term}%`),
+        ...(digits.length >= 3 ? [o.customerPhone.like(`%${digits}%`)] : []),
+        ...(number !== null ? [o.orderNumber.eq(number)] : []),
+      ));
+    });
+
   const [orders, total, services] = await Promise.all([
-    db.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * SIZE, take: SIZE, include: { service: { select: { title: true } } } }),
-    db.order.count({ where }),
-    db.service.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, title: true } }),
+    col.include("service", (s) => s.select("title"))
+      .orderBy((o) => o.createdAt.desc())
+      .offset((page - 1) * SIZE)
+      .limit(SIZE)
+      .all(),
+    col.aggregate((a) => ({ total: a.count() })),
+    db.orm.public.Service.orderBy((s) => s.sortOrder.asc()).select("id", "title").all(),
   ]);
+  const totalCount = total.total;
   return (
     <>
-      <Title>Buyurtmalar ({total})</Title>
+      <Title>Buyurtmalar ({totalCount})</Title>
       <form className="mb-5 grid gap-3 md:grid-cols-3 xl:grid-cols-[1.5fr_1fr_1fr_1.3fr_1fr_auto]">
         <input className="input" name="q" defaultValue={q} placeholder="Ism, telefon yoki #raqam" aria-label="Qidirish" />
         <input className="input" type="date" name="from" defaultValue={from} aria-label="Sanadan" />
@@ -68,11 +82,11 @@ export default async function Orders({ searchParams }: { searchParams: Promise<Q
             <td><Link className="link" href={`/admin/orders/${o.id}`}>#{o.orderNumber}</Link></td>
             <td className="whitespace-nowrap">{formatDate(o.createdAt)}</td><td>{o.customerName}</td>
             <td className="whitespace-nowrap"><a href={`tel:${o.customerPhone}`}>{formatPhone(o.customerPhone)}</a></td>
-            <td>{o.service.title}</td><td><Badge status={o.status} /></td>
+            <td>{o.service?.title}</td><td><Badge status={o.status} /></td>
           </tr>
         ))}
       </Table>
-      <Pager page={page} pages={Math.ceil(total / SIZE)} base={base} />
+      <Pager page={page} pages={Math.ceil(totalCount / SIZE)} base={base} />
     </>
   );
 }

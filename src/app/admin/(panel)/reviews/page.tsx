@@ -3,7 +3,9 @@ import { Area, Check, Field, Title } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { deleteReview, saveReview } from "@/server/admin/actions";
-import type { Review } from "@/generated/prisma/client";
+import type { Models } from "@/prisma/contract";
+
+type Review = Models.public_Review;
 
 function ReviewForm({ r }: { r?: Review }) {
   return (
@@ -24,7 +26,7 @@ function ReviewForm({ r }: { r?: Review }) {
 
 export default async function Reviews() {
   await requireAdmin();
-  const reviews = await db.review.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
+  const reviews = await db.orm.public.Review.orderBy((r) => r.createdAt.desc()).limit(100).all();
   return (
     <>
       <Title>Sharhlar</Title>

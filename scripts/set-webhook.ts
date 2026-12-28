@@ -10,5 +10,5 @@ await telegramCall("setWebhook", {
   url: `${SITE_URL.replace(/\/$/, "")}/api/telegram/webhook`,
   secret_token: TELEGRAM_WEBHOOK_SECRET,
   allowed_updates: ["message", "callback_query"],
-});
+}, { botToken: process.env.TELEGRAM_BOT_TOKEN });
 console.log("Webhook registered.");

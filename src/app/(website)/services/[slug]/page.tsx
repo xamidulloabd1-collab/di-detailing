@@ -30,11 +30,11 @@ export default async function ServicePage({ params }: Props) {
           <h1 className="h1 mt-6">{s.title}</h1>
           <p className="mt-2 text-silver" lang="en">{s.titleEn}</p>
           <p className="mt-6 max-w-2xl whitespace-pre-line text-lg">{s.description}</p>
-          {s.benefits.length > 0 && (
+          {(s.benefits ?? []).filter((b): b is string => b !== null).length > 0 && (
             <>
               <h2 className="h3 mt-10">{uz.service.benefits}</h2>
               <ul className="mt-4 max-w-2xl">
-                {s.benefits.map((b) => <li key={b} className="border-t border-line py-3">{b}</li>)}
+                {(s.benefits ?? []).filter((b): b is string => b !== null).map((b) => <li key={b} className="border-t border-line py-3">{b}</li>)}
               </ul>
             </>
           )}

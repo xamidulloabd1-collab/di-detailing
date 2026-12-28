@@ -19,7 +19,7 @@ export default async function HomePage() {
     getSettings(), getServices(),
     getPortfolio({ featured: true, take: 6 }),
     getPortfolio({ type: "BEFORE_AFTER", take: 1 }),
-    db.review.findMany({ where: { isApproved: true }, orderBy: { createdAt: "desc" }, take: 6 }),
+    db.orm.public.Review.where({ isApproved: true }).orderBy((r) => r.createdAt.desc()).limit(6).all(),
   ]);
   const ba = comparisons.items[0];
   return (

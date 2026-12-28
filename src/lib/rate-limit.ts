@@ -6,12 +6,15 @@ import { db } from "@/lib/db";
 export async function rateLimit(key: string, limit: number, windowSec: number): Promise<boolean> {
   const now = new Date();
   const resetAt = new Date(now.getTime() + windowSec * 1000);
-  const rows = await db.$queryRaw<{ count: number }[]>`
-    INSERT INTO "RateLimit" ("key", "count", "resetAt") VALUES (${key}, 1, ${resetAt})
+  const nowIso = now.toISOString();
+  const resetIso = resetAt.toISOString();
+  const plan = db.raw.sql`
+    INSERT INTO "RateLimit" ("key", "count", "resetAt") VALUES (${key}, 1, ${resetIso})
     ON CONFLICT ("key") DO UPDATE SET
-      "count" = CASE WHEN "RateLimit"."resetAt" < ${now} THEN 1 ELSE "RateLimit"."count" + 1 END,
-      "resetAt" = CASE WHEN "RateLimit"."resetAt" < ${now} THEN ${resetAt} ELSE "RateLimit"."resetAt" END
-    RETURNING "count"`;
+      "count" = CASE WHEN "RateLimit"."resetAt" < ${nowIso} THEN 1 ELSE "RateLimit"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimit"."resetAt" < ${nowIso} THEN ${resetIso} ELSE "RateLimit"."resetAt" END
+    RETURNING "count"`.returnsRow({ count: { codecId: "pg/int4@1", nullable: false } }).build();
+  const rows = await db.query(plan);
   return rows[0]!.count <= limit;
 }
 

@@ -1,11 +1,17 @@
 import { ORDER_STATUSES, STATUS_LABEL, type Status } from "./status";
 import { formatPhone } from "./phone";
 
-export const telegramConfigured = () =>
-  Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID);
+export interface TelegramConfig {
+  botToken?: string;
+  adminChatId?: string;
+  webhookSecret?: string;
+}
 
-export async function telegramCall(method: string, body: Record<string, unknown>) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+export const telegramConfigured = (cfg: TelegramConfig) =>
+  Boolean(cfg.botToken && cfg.adminChatId);
+
+export async function telegramCall(method: string, body: Record<string, unknown>, cfg: TelegramConfig) {
+  const token = cfg.botToken;
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not set");
   // TELEGRAM_API_BASE exists only so tests can point at a local stand-in.
   const base = process.env.TELEGRAM_API_BASE ?? "https://api.telegram.org";
