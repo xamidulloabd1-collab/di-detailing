@@ -36,23 +36,25 @@
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .75rem 1.5rem;
     border: 1px solid transparent; border-radius: 2px; font-weight: 700; font-size: .875rem; font-stretch: 112%; cursor: pointer;
-    transition: background-color .2s, border-color .2s, color .2s, transform .1s; text-align: center; }
+    transition: background-color .25s, border-color .25s, color .25s, transform .15s, box-shadow .25s; text-align: center; }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
   .btn-red { background: var(--color-red); color: #fff; }
-  .btn-red:hover { background: var(--color-red-deep); }
+  .btn-red:hover { background: var(--color-red-deep); box-shadow: 0 0 0 1px var(--color-red-deep); }
   .btn-line { border-color: #555; color: #fff; }
   .btn-line:hover { border-color: #fff; background: #fff; color: #080808; }
   .btn-sm { min-height: 2.75rem; padding: .5rem .9rem; font-size: .8125rem; white-space: nowrap; }
-  .link { text-decoration: underline; text-decoration-color: var(--color-red); text-underline-offset: 6px; text-decoration-thickness: 2px; font-weight: 600; }
+  .link { text-decoration: underline; text-decoration-color: var(--color-red); text-underline-offset: 6px; text-decoration-thickness: 2px; font-weight: 600;
+    transition: text-decoration-color .2s; }
   .link:hover { text-decoration-color: #fff; }
 
   .field { display: block; }
   .field > span { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
   .input { width: 100%; min-height: 3rem; background: var(--color-dark); border: 1px solid #3a3a3a; border-radius: 2px;
-    padding: .7rem .9rem; color: #fff; font-size: 1rem; }
-  .input:focus { border-color: #fff; outline: none; }
-  .input[aria-invalid="true"] { border-color: var(--color-red-text); }
+    padding: .7rem .9rem; color: #fff; font-size: 1rem; transition: border-color .25s, box-shadow .25s, background-color .25s; }
+  .input:hover { border-color: #555; }
+  .input:focus { border-color: #fff; outline: none; box-shadow: 0 0 0 1px rgba(255,255,255,.35); background: #141414; }
+  .input[aria-invalid="true"] { border-color: var(--color-red-text); box-shadow: 0 0 0 1px rgba(255,90,96,.25); }
   textarea.input { min-height: 7rem; }
   .error { color: var(--color-red-text); font-size: .8125rem; margin-top: .35rem; }
 
