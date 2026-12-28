@@ -3,7 +3,7 @@ import { uz } from "@/lib/i18n/uz";
 const group = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 export function formatSum(amount: number): string {
-  return `${group(amount)} so\u2018m`;
+  return `${group(amount)} so‘m`;
 }
 
 export function formatUsd(amount: number): string {
@@ -31,7 +31,7 @@ function range(
   max: number | null | undefined,
 ): string | null {
   if (min == null && max == null) return null;
-  if (min != null && max != null && min !== max) return `${unit(currency, min)}\u2013${unit(currency, max)}`;
+  if (min != null && max != null && min !== max) return `${unit(currency, min)}–${unit(currency, max)}`;
   return unit(currency, (min ?? max)!);
 }
 
@@ -43,7 +43,7 @@ export function priceLabel(s: PriceFields): string {
   const large = range(s.currency, s.priceLargeMin, s.priceLargeMax);
 
   if (light && large) {
-    return `Yengil: ${light} \u00b7 Katta: ${large}`;
+    return `Yengil: ${light} · Katta: ${large}`;
   }
   if (light) return light;
   if (large) return large;
