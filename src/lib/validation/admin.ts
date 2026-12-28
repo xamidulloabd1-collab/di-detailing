@@ -33,7 +33,11 @@ export const serviceSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Manzil (slug): kichik lotin harflari, raqam va chiziqcha.").max(80),
   shortDescription: text(10, 200, "Qisqa tavsif"), description: text(10, 3000, "Tavsif"),
   benefits: z.string().max(1500).transform((v) => v.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 8)),
-  price: money, priceFrom: checkbox, imageUrl: mediaUrl, isActive: checkbox, sortOrder: order,
+  price: money, priceFrom: checkbox,
+  currency: z.enum(["UZS", "USD"]).default("UZS"),
+  priceLightMin: money, priceLightMax: money, priceLargeMin: money, priceLargeMax: money,
+  contactForPrice: checkbox,
+  imageUrl: mediaUrl, isActive: checkbox, sortOrder: order,
 });
 
 export const portfolioSchema = z.object({
