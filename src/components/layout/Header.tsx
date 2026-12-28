@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { uz } from "@/lib/i18n/uz";
+import { springs } from "@/components/ui/springs";
 
 const links = [
   { href: "/services", label: uz.nav.services },
@@ -61,7 +62,7 @@ export function Header({ name }: { name: string }) {
                 <motion.span
                   layoutId="nav-indicator"
                   className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-red"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  transition={springs.snappy}
                 />
               )}
             </Link>
@@ -90,7 +91,7 @@ export function Header({ name }: { name: string }) {
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={springs.layout}
             className="h-[calc(100dvh-5rem)] overflow-y-auto border-t border-line bg-black/98 backdrop-blur-md lg:hidden"
           >
             <ul className="wrap py-4">
@@ -100,7 +101,7 @@ export function Header({ name }: { name: string }) {
                   className="border-b border-line"
                   initial={reduce ? false : { opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 + i * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ ...springs.soft, delay: 0.04 + i * 0.05 }}
                 >
                   <Link
                     href={l.href}
