@@ -27,6 +27,11 @@ enum NotificationStatus {
   FAILED
 }
 
+enum Currency {
+  UZS
+  USD
+}
+
 model Admin {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -56,9 +61,20 @@ model Service {
   shortDescription String
   description      String
   benefits         String[]
-  // Whole UZS. Null means "not published".
+  // Legacy single amount (whole units). Kept for backward compatibility.
+  // Prefer priceLightMin/Max and priceLargeMin/Max for new data.
   price            Int?
   priceFrom        Boolean             @default(false)
+  // Display currency. Never auto-convert between USD and UZS.
+  currency         Currency            @default(UZS)
+  // Light vehicle price range (whole units of currency). Null = not set.
+  priceLightMin    Int?
+  priceLightMax    Int?
+  // Large vehicle price range (whole units of currency). Null = not set.
+  priceLargeMin    Int?
+  priceLargeMax    Int?
+  // When true and all structured prices are null, show "contact for price".
+  contactForPrice  Boolean             @default(false)
   imageUrl         String?
   isActive         Boolean             @default(true)
   sortOrder        Int                 @default(0)
