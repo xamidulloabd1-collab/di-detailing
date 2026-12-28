@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
+import { springs, type SpringName } from "./springs";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 28 },
@@ -43,7 +44,7 @@ type AnimateInProps = {
   className?: string;
   variant?: VariantName;
   delay?: number;
-  duration?: number;
+  spring?: SpringName;
   once?: boolean;
   amount?: number | "some" | "all";
   as?: "div" | "section" | "li" | "article" | "ul" | "span";
@@ -54,7 +55,7 @@ export function AnimateIn({
   className,
   variant = "fadeUp",
   delay = 0,
-  duration = 0.55,
+  spring = "gentle",
   once = true,
   amount = 0.15,
   as = "div",
@@ -74,7 +75,7 @@ export function AnimateIn({
       initial="hidden"
       whileInView="visible"
       viewport={{ once, amount }}
-      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ ...springs[spring], delay }}
     >
       {children}
     </Component>
@@ -92,7 +93,7 @@ type StaggerProps = {
 export function Stagger({
   children,
   className,
-  stagger = 0.08,
+  stagger = 0.07,
   delay = 0,
   as = "div",
 }: StaggerProps) {
@@ -126,10 +127,12 @@ export function StaggerItem({
   children,
   className,
   as = "div",
+  spring = "soft",
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "li" | "article";
+  spring?: SpringName;
 }) {
   const reduce = useReducedMotion();
   const Component = motion[as];
@@ -140,11 +143,7 @@ export function StaggerItem({
   }
 
   return (
-    <Component
-      className={className}
-      variants={fadeUp}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <Component className={className} variants={fadeUp} transition={springs[spring]}>
       {children}
     </Component>
   );
