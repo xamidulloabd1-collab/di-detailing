@@ -19,7 +19,7 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
       <nav aria-label="Boshqaruv menyusi" className="flex overflow-x-auto lg:flex-col">
         {items.map(([slug, label]) => (
           <Link key={slug} href={`/admin/${slug}`} aria-current={path.startsWith(`/admin/${slug}`) ? "page" : undefined}
-            className="shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-silver hover:text-white aria-[current=page]:border-red aria-[current=page]:text-white lg:border-b-0 lg:border-l-2">
+            className="shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-silver transition-colors duration-200 hover:text-white aria-[current=page]:border-red aria-[current=page]:text-white lg:border-b-0 lg:border-l-2">
             {label}
           </Link>
         ))}
