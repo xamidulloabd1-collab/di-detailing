@@ -1,0 +1,52 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { uz } from "@/lib/i18n/uz";
+
+export function Hero({ brand, video, image }: { brand: string; video: string | null; image: string | null }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.play().catch(() => {});
+  }, []);
+
+  return (
+    <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:items-center">
+      {/* Vertical studio footage: full-bleed on phones, a tall bay on the right on desktop */}
+      <div className="absolute inset-0 -z-10 lg:left-auto lg:w-[44%] xl:w-[40%]">
+        {image && <Image src={image} alt="" fill priority sizes="(min-width:1024px) 44vw, 100vw" className="object-cover" />}
+        {video && (
+          <video ref={ref} className="absolute inset-0 h-full w-full object-cover" muted loop playsInline preload="metadata"
+            poster={image ?? undefined} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-hidden="true">
+            <source src={video} />
+          </video>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black from-20% via-black/70 to-black/30 lg:bg-gradient-to-r lg:from-black lg:from-0% lg:via-transparent lg:via-35% lg:to-transparent" />
+      </div>
+
+      <div className="wrap pb-14 pt-32 lg:pb-0 lg:pt-20">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: "easeOut" }} className="lg:max-w-[56%] xl:max-w-[60%]">
+          <p className="mb-5 text-lg font-extrabold [font-stretch:122%]">{brand}</p>
+          <h1 className="text-[clamp(1.25rem,6.6vw,3.25rem)] font-extrabold uppercase leading-[1.05] [overflow-wrap:normal] lg:text-[clamp(2.25rem,3.9vw,3.5rem)]">{uz.hero.title}</h1>
+          <hr className="tube tube-on my-7 max-w-xl" />
+          <p className="lead !text-white/85">{uz.hero.text}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/booking" className="btn btn-red sm:order-2">{uz.hero.book}</Link>
+            <Link href="/services" className="btn btn-line">{uz.hero.services}</Link>
+          </div>
+        </motion.div>
+      </div>
+      {video && (
+        <button type="button" className="absolute right-4 top-24 rounded-sm bg-black/70 px-3 py-2 text-xs font-semibold lg:bottom-6 lg:top-auto"
+          onClick={() => (playing ? ref.current?.pause() : ref.current?.play())}>
+          {playing ? uz.hero.pause : uz.hero.play}
+        </button>
+      )}
+    </section>
+  );
+}

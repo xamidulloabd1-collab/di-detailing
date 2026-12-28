@@ -1,0 +1,41 @@
+# Production on a single server:  docker compose up -d --build
+# Needs .env with DOMAIN, POSTGRES_PASSWORD and the values from .env.example.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: di
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD (letters and digits)}
+      POSTGRES_DB: di_detailing
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U di -d di_detailing"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://di:${POSTGRES_PASSWORD}@db:5432/di_detailing
+      SITE_URL: https://${DOMAIN:?set DOMAIN}
+      TRUST_PROXY: "true"
+      UPLOAD_DIR: /app/storage/uploads
+    volumes: [uploads:/app/storage/uploads]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:3000
+    volumes: [caddy_data:/data]
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:

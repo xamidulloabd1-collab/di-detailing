@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  BEFORE_AFTER
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  // Bumped on password change or logout to revoke existing sessions.
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+
+  @@index([name])
+}
+
+model Service {
+  id               String              @id @default(cuid())
+  slug             String              @unique
+  title            String
+  titleEn          String
+  shortDescription String
+  description      String
+  benefits         String[]
+  // Whole UZS. Null means "not published".
+  price            Int?
+  priceFrom        Boolean             @default(false)
+  imageUrl         String?
+  isActive         Boolean             @default(true)
+  sortOrder        Int                 @default(0)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  orders           Order[]
+  categories       PortfolioCategory[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Order {
+  id             String               @id @default(cuid())
+  orderNumber    Int                  @unique @default(autoincrement())
+  idempotencyKey String               @unique
+  customerName   String
+  customerPhone  String
+  customerId     String
+  customer       Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serviceId      String
+  service        Service              @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  message        String?
+  status         OrderStatus          @default(NEW)
+  // Final amount in whole UZS, entered by the administrator. Basis for revenue.
+  amount         Int?
+  internalNotes  String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  history        OrderStatusHistory[]
+  notifications  NotificationLog[]
+
+  @@index([status, createdAt])
+  @@index([serviceId, createdAt])
+  @@index([createdAt])
+  @@index([customerPhone, serviceId, createdAt])
+  @@index([customerId])
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  changedBy  String
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model PortfolioCategory {
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  name      String          @unique
+  serviceId String?
+  service   Service?        @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  items     PortfolioItem[]
+
+  @@index([serviceId])
+}
+
+model PortfolioItem {
+  id          String             @id @default(cuid())
+  type        MediaType
+  title       String
+  description String?
+  mediaUrl    String?
+  posterUrl   String?
+  beforeUrl   String?
+  afterUrl    String?
+  categoryId  String?
+  category    PortfolioCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  isFeatured  Boolean            @default(false)
+  isPublished Boolean            @default(true)
+  sortOrder   Int                @default(0)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([isPublished, sortOrder, createdAt])
+  @@index([categoryId])
+  @@index([type])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  authorName String
+  body       String
+  rating     Int?
+  source     String?
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isApproved, createdAt])
+}
+
+model BusinessSettings {
+  id           Int      @id @default(1)
+  businessName String
+  phone        String
+  instagramUrl String
+  telegramUrl  String
+  address      String
+  latitude     Float?
+  longitude    Float?
+  description  String
+  facebookUrl  String?
+  youtubeUrl   String?
+  tiktokUrl    String?
+  heroVideoUrl String?
+  heroImageUrl String?
+  updatedAt    DateTime @updatedAt
+}
+
+model NotificationLog {
+  id            String             @id @default(cuid())
+  orderId       String
+  order         Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status        NotificationStatus @default(PENDING)
+  attempts      Int                @default(0)
+  lastError     String?
+  nextAttemptAt DateTime           @default(now())
+  sentAt        DateTime?
+  createdAt     DateTime           @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([orderId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

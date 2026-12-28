@@ -1,0 +1,80 @@
+// All public interface copy lives here so that a Russian dictionary (ru.ts) can be added
+// with the same shape. Content stored in the database is edited in the admin panel.
+export const uz = {
+  nav: {
+    services: "Xizmatlar", portfolio: "Portfolio", about: "Biz haqimizda", contact: "Aloqa",
+    book: "Buyurtma berish", menu: "Menyu", close: "Yopish", skip: "Asosiy qismga o‘tish", main: "Asosiy menyu",
+  },
+  hours: "Ish vaqti oldindan kelishiladi.",
+  price: { unavailable: "Narxni aniqlash uchun bog‘laning.", label: "Narxi" },
+  hero: {
+    title: "Avtomobilingizga premium parvarish",
+    text: "Har bir detalda mukammallik. Avtomobilingiz uchun professional detailing xizmatlari.",
+    services: "XIZMATLARNI KO‘RISH", book: "BUYURTMA BERISH",
+    pause: "Videoni to‘xtatish", play: "Videoni ijro etish",
+  },
+  home: {
+    aboutTitle: "G‘uzordagi detailing studiyasi",
+    aboutMore: "Studiya haqida",
+    servicesTitle: "Yettita yo‘nalish, bitta studiya",
+    baTitle: "Oldin va keyin", baText: "Chiziqni suring va farqni o‘zingiz ko‘ring.",
+    portfolioTitle: "Studiyadan lavhalar", portfolioAll: "Barcha ishlar",
+    whyTitle: "Nega DI Detailing",
+    why: [
+      { t: "Ishlar ochiq ko‘rsatiladi", d: "Portfolio studiyamizda olingan surat va videolardan tuziladi." },
+      { t: "Salon, kuzov va shovqin izolyatsiyasi", d: "Avtomobilingizga kerakli ishlarni bitta joyda kelishib olasiz." },
+      { t: "Vaqtingizga moslashamiz", d: "Ish vaqti har bir mijoz bilan oldindan kelishiladi." },
+      { t: "Saytdan buyurtma", d: "Ism, telefon va xizmatni yozing — qolganini telefonda gaplashamiz." },
+    ],
+    reviewsTitle: "Mijozlar fikri",
+    reviewsEmpty: "Sharhlar hali e’lon qilinmagan. Studiyaning yangi ishlarini Instagram sahifamizda kuzating.",
+    instaTitle: "Instagramdagi DI Detailing", instaText: "Kundalik ishlar va videolar sahifamizda.",
+    instaCta: "@di_detailing_200 sahifasini ochish",
+    contactTitle: "Avtomobilingizni topshirishga tayyormisiz?",
+  },
+  service: {
+    book: "Buyurtma berish", details: "Batafsil", benefits: "Afzalliklari",
+    related: "Shu yo‘nalishdagi ishlar", noImage: "Surat tez orada", all: "Barcha xizmatlar",
+    intro: "Kerakli xizmatni tanlang. Aniq narx avtomobil holatiga qarab kelishiladi.",
+  },
+  portfolio: {
+    title: "Portfolio", intro: "Studiyamizdan surat va videolar.",
+    all: "Hammasi", types: { IMAGE: "Suratlar", VIDEO: "Videolar", BEFORE_AFTER: "Oldin / keyin" },
+    empty: "Bu bo‘limda hozircha ishlar yo‘q.", open: "Kattalashtirish", prev: "Oldingi", next: "Keyingi",
+    before: "Oldin", after: "Keyin", slider: "Oldin va keyin chegarasi", page: "Sahifa",
+  },
+  about: {
+    title: "Biz haqimizda",
+    since: "2024-yildan beri",
+    body: [
+      "DI DETAILING 200 — Qashqadaryo viloyati G‘uzor tumanidagi avtomobil detailing studiyasi. Studiya 2024-yilda tashkil etilgan.",
+      "Biz polirovka, keramik qoplama, kimyoviy tozalash, salon va kuzov detailing, shumoizolyatsiya hamda alcantara va avtotkan ishlari bo‘yicha buyurtma qabul qilamiz.",
+    ],
+  },
+  contact: {
+    title: "Aloqa", phone: "Telefon", address: "Manzil", hours: "Ish vaqti", telegram: "Telegram",
+    instagram: "Instagram", map: "Xaritada ochish", call: "Qo‘ng‘iroq qilish",
+  },
+  form: {
+    title: "Buyurtma berish", intro: "Ma’lumotlaringizni qoldiring, biz siz bilan bog‘lanib vaqt va narxni kelishamiz.",
+    name: "Ismingiz", phone: "Telefon raqamingiz", service: "Xizmat turi", choose: "Xizmatni tanlang",
+    message: "Qo‘shimcha izoh (ixtiyoriy)", messageHint: "Masalan: avtomobil rusumi va nima kerakligi",
+    submit: "Buyurtmani yuborish", sending: "Yuborilmoqda…",
+    success: "Buyurtmangiz muvaffaqiyatli yuborildi! Tez orada siz bilan bog‘lanamiz.",
+    number: "Buyurtma raqami", again: "Yana buyurtma berish",
+    error: "Buyurtma yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling.",
+    consent: "Yuborish orqali siz", consentLink: "maxfiylik siyosati", consentEnd: "bilan tanishganingizni tasdiqlaysiz.",
+  },
+  errors: {
+    name: "Ismingizni kiriting (kamida 2 ta harf).",
+    nameLong: "Ism 80 belgidan oshmasin.",
+    phone: "Telefon raqamini +998 90 123 45 67 ko‘rinishida kiriting.",
+    service: "Xizmat turini tanlang.",
+    message: "Izoh 1000 belgidan oshmasin.",
+    rate: "Juda ko‘p urinish bo‘ldi. Birozdan keyin qayta urinib ko‘ring.",
+    invalid: "Ma’lumotlarni tekshirib, qayta yuboring.",
+    server: "Serverda xatolik yuz berdi. Iltimos, bizga qo‘ng‘iroq qiling.",
+    notFound: "Sahifa topilmadi.", home: "Bosh sahifaga qaytish", retry: "Qayta urinish",
+  },
+  footer: { privacy: "Maxfiylik siyosati", rights: "Barcha huquqlar himoyalangan." },
+} as const;
