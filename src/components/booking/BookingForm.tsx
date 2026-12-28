@@ -1,17 +1,18 @@
 "use client";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { z } from "zod";
 import { bookingSchema } from "@/lib/validation/booking";
 import { uz } from "@/lib/i18n/uz";
+import { springs } from "@/components/ui/springs";
 
 const formSchema = bookingSchema.omit({ idempotencyKey: true });
 type Values = z.input<typeof formSchema>;
 
-// crypto.randomUUID needs a secure context; getRandomValues also works over plain http.
 function uuid() {
   const b = crypto.getRandomValues(new Uint8Array(16));
   b[6] = (b[6]! & 0x0f) | 0x40;
@@ -23,21 +24,30 @@ function uuid() {
 export function BookingForm({ services, selected }: { services: { id: string; title: string }[]; selected?: string }) {
   const [done, setDone] = useState<{ orderNumber: number | null } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  // Stays the same across retries of one order, so a retry can never create a second one.
   const key = useRef("");
   const result = useRef<HTMLDivElement>(null);
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<Values>({
+  const reduce = useReducedMotion();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({
     resolver: zodResolver(formSchema),
     defaultValues: { customerName: "", customerPhone: "+998 ", serviceId: selected ?? "", message: "", website: "" },
   });
-  useEffect(() => { if (done) result.current?.focus(); }, [done]);
+  useEffect(() => {
+    if (done) result.current?.focus();
+  }, [done]);
 
   const submit = handleSubmit(async (values) => {
     setFailure(null);
     key.current ||= uuid();
     try {
       const res = await fetch("/api/bookings", {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST",
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...values, idempotencyKey: key.current }),
         signal: AbortSignal.timeout(20000),
       });
@@ -52,16 +62,52 @@ export function BookingForm({ services, selected }: { services: { id: string; ti
 
   if (done) {
     return (
-      <motion.div ref={result} tabIndex={-1} role="status" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="bg-card p-8 outline-none">
+      <motion.div
+        ref={result}
+        tabIndex={-1}
+        role="status"
+        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={springs.pop}
+        className="bg-card p-8 outline-none"
+      >
         <p className="h3 font-bold [font-stretch:122%]">{uz.form.success}</p>
-        {done.orderNumber && <p className="mt-4 text-silver">{uz.form.number}: <strong className="text-white">#{done.orderNumber}</strong></p>}
-        <button type="button" className="btn btn-line mt-6" onClick={() => { key.current = ""; reset(); setDone(null); }}>{uz.form.again}</button>
+        {done.orderNumber && (
+          <p className="mt-4 text-silver">
+            {uz.form.number}: <strong className="text-white">#{done.orderNumber}</strong>
+          </p>
+        )}
+        <button
+          type="button"
+          className="btn btn-line mt-6"
+          onClick={() => {
+            key.current = "";
+            reset();
+            setDone(null);
+          }}
+        >
+          {uz.form.again}
+        </button>
       </motion.div>
     );
   }
 
-  const a11y = (name: keyof Values) => ({ "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? `${name}-error` : undefined });
-  const err = (name: keyof Values) => errors[name] && <span id={`${name}-error`} className="error block !mb-0 !font-normal">{errors[name]!.message}</span>;
+  const a11y = (name: keyof Values) => ({
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+  });
+  const err = (name: keyof Values) =>
+    errors[name] && (
+      <motion.span
+        id={`${name}-error`}
+        className="error block !mb-0 !font-normal"
+        initial={reduce ? false : { opacity: 0, y: -4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={springs.snappy}
+      >
+        {errors[name]!.message}
+      </motion.span>
+    );
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
@@ -79,7 +125,11 @@ export function BookingForm({ services, selected }: { services: { id: string; ti
         <span>{uz.form.service}</span>
         <select className="input" {...register("serviceId")} {...a11y("serviceId")}>
           <option value="">{uz.form.choose}</option>
-          {services.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+          {services.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title}
+            </option>
+          ))}
         </select>
         {err("serviceId")}
       </label>
@@ -89,11 +139,41 @@ export function BookingForm({ services, selected }: { services: { id: string; ti
         {err("message")}
       </label>
       <div className="absolute -left-[9999px]" aria-hidden="true">
-        <label>Website<input tabIndex={-1} autoComplete="off" {...register("website")} /></label>
+        <label>
+          Website
+          <input tabIndex={-1} autoComplete="off" {...register("website")} />
+        </label>
       </div>
-      {failure && <p role="alert" className="border border-red bg-red/10 p-3 text-sm">{failure}</p>}
-      <button type="submit" className="btn btn-red w-full" disabled={isSubmitting}>{isSubmitting ? uz.form.sending : uz.form.submit}</button>
-      <p className="text-sm text-silver">{uz.form.consent} <Link href="/privacy" className="link">{uz.form.consentLink}</Link> {uz.form.consentEnd}</p>
+      <AnimatePresence>
+        {failure && (
+          <motion.p
+            role="alert"
+            className="border border-red bg-red/10 p-3 text-sm"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={springs.snappy}
+          >
+            {failure}
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <button type="submit" className="btn btn-red relative w-full overflow-hidden" disabled={isSubmitting}>
+        <span className={isSubmitting ? "opacity-0" : ""}>{isSubmitting ? uz.form.sending : uz.form.submit}</span>
+        {isSubmitting && (
+          <span className="absolute inset-0 flex items-center justify-center gap-2">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+            {uz.form.sending}
+          </span>
+        )}
+      </button>
+      <p className="text-sm text-silver">
+        {uz.form.consent}{" "}
+        <Link href="/privacy" className="link">
+          {uz.form.consentLink}
+        </Link>{" "}
+        {uz.form.consentEnd}
+      </p>
     </form>
   );
 }
