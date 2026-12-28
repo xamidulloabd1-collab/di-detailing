@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { uz } from "@/lib/i18n/uz";
-
-const ease = [0.22, 1, 0.36, 1] as const;
+import { springs } from "@/components/ui/springs";
 
 export function Hero({ brand, video, image }: { brand: string; video: string | null; image: string | null }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -23,9 +22,9 @@ export function Hero({ brand, video, image }: { brand: string; video: string | n
     <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:items-center">
       <motion.div
         className="absolute inset-0 -z-10 lg:left-auto lg:w-[44%] xl:w-[40%]"
-        initial={reduce ? false : { scale: 1.06, opacity: 0.7 }}
+        initial={reduce ? false : { scale: 1.08, opacity: 0.65 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.4, ease }}
+        transition={springs.hero}
       >
         {image && <Image src={image} alt="" fill priority sizes="(min-width:1024px) 44vw, 100vw" className="object-cover" />}
         {video && (
@@ -51,17 +50,17 @@ export function Hero({ brand, video, image }: { brand: string; video: string | n
         <div className="lg:max-w-[56%] xl:max-w-[60%]">
           <motion.p
             className="mb-5 text-lg font-extrabold [font-stretch:122%]"
-            initial={reduce ? false : { opacity: 0, y: 18 }}
+            initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease }}
+            transition={{ ...springs.hero, delay: 0.08 }}
           >
             {brand}
           </motion.p>
           <motion.h1
             className="text-[clamp(1.25rem,6.6vw,3.25rem)] font-extrabold uppercase leading-[1.05] [overflow-wrap:normal] lg:text-[clamp(2.25rem,3.9vw,3.5rem)]"
-            initial={reduce ? false : { opacity: 0, y: 24 }}
+            initial={reduce ? false : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.22, ease }}
+            transition={{ ...springs.hero, delay: 0.18 }}
           >
             {uz.hero.title}
           </motion.h1>
@@ -69,25 +68,25 @@ export function Hero({ brand, video, image }: { brand: string; video: string | n
             className="tube tube-on my-7 max-w-xl"
             initial={reduce ? false : { scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.4, ease }}
+            transition={{ ...springs.soft, delay: 0.32 }}
             style={{ transformOrigin: "left" }}
           />
           <motion.p
             className="lead !text-white/85"
-            initial={reduce ? false : { opacity: 0, y: 16 }}
+            initial={reduce ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.48, ease }}
+            transition={{ ...springs.hero, delay: 0.38 }}
           >
             {uz.hero.text}
           </motion.p>
           <motion.div
             className="mt-8 flex flex-col gap-3 sm:flex-row"
-            initial={reduce ? false : { opacity: 0, y: 14 }}
+            initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.6, ease }}
+            transition={{ ...springs.soft, delay: 0.48 }}
           >
-            <Link href="/booking" className="btn btn-red group relative overflow-hidden sm:order-2">
-              <span className="relative z-10">{uz.hero.book}</span>
+            <Link href="/booking" className="btn btn-red sm:order-2">
+              {uz.hero.book}
             </Link>
             <Link href="/services" className="btn btn-line">
               {uz.hero.services}
